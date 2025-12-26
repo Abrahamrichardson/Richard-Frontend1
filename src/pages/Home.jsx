@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import AOS from "aos";
 import { useNavigate } from "react-router-dom";
 import "aos/dist/aos.css";
-import { Container, Row, Col, Button, Modal } from "react-bootstrap";
+import { Container, Row, Col, Button, Modal ,Form } from "react-bootstrap";
 import me1 from "../assets/telemedicine.mp4"
 import me2 from "../assets/our_team.jpg";
 import me3 from "../assets/43.jpg";
@@ -44,14 +44,73 @@ import me38 from "../assets/yoga.png";
 import me39 from "../assets/map.png";
 import me40 from "../assets/camp.png";
 import "./Home.css";
-import { useTranslation } from 'react-i18next';
+
+
+
 
 const Home = () => {
   const words = ["HOSPITALS", "DOCTORS", "LABS"];
   const [index, setIndex] = useState(0);
-   const { t } = useTranslation();
+   
 
    const navigate = useNavigate();
+
+ 
+
+  // ✅ STATES (PASTE HERE)
+  const [showContact, setShowContact] = useState(false);
+  const [successMsg, setSuccessMsg] = useState(false);
+
+  const [contactForm, setContactForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
+
+  // ✅ HANDLE INPUT CHANGE
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setContactForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // ✅ HANDLE SUBMIT
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const { name, email, phone, message } = contactForm;
+
+    if (!name || !email || !phone || !message) {
+      alert("❌ Please fill all fields");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+      alert("❌ Enter valid 10-digit phone number");
+      return;
+    }
+
+    setSuccessMsg(true);
+
+    setContactForm({
+      name: "",
+      email: "",
+      phone: "",
+      message: "",
+    });
+
+    setTimeout(() => {
+      setSuccessMsg(false);
+      setShowContact(false);
+    }, 2000);
+  };
+
+  
+
+
 
   // change words every 1.5 seconds
   useEffect(() => {
@@ -62,14 +121,16 @@ const Home = () => {
     return () => clearInterval(interval);
 
     
-  }, []);
+ }, [words.length]);
   
 
+ 
 const [showModal, setShowModal] = useState(false);
 const [selectedDoctor, setSelectedDoctor] = useState(null);
 
 const handleDoctorClick = (doctor) => {
   setSelectedDoctor(doctor);
+
   setShowModal(true);
 };
 
@@ -997,7 +1058,17 @@ As more individuals seek personalized and preventive care, these approaches are 
 
 
 {/* Floating Contact & Help */}
-  <div className="contact-side-btn">CONTACT US</div>
+  <div
+  className="contact-side-btn"
+  role="button"
+  tabIndex={0}
+  onClick={() => setShowContact(true)}
+  onKeyDown={(e) => e.key === "Enter" && setShowContact(true)}
+>
+  CONTACT US
+</div>
+
+
   <div className="help-icon">🧑‍💼</div>
 
   <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg"
@@ -1027,9 +1098,82 @@ As more individuals seek personalized and preventive care, these approaches are 
     </Button>
   </Modal.Body>
 </Modal>
+<Modal
+  show={showContact}
+  onHide={() => setShowContact(false)}
+  centered
+  backdrop={false}
+>
+  <Modal.Header closeButton>
+    <Modal.Title>New User – Contact Us</Modal.Title>
+  </Modal.Header>
+
+  <Modal.Body>
+
+    {/* ✅ SUCCESS MESSAGE */}
+    {successMsg && (
+      <div className="alert alert-success text-center">
+        🎉 Thank you! We will contact you soon.
+      </div>
+    )}
+
+    <Form onSubmit={handleSubmit}>
+
+      <Form.Group className="mb-3">
+        <Form.Label>Full Name</Form.Label>
+        <Form.Control
+          type="text"
+          name="name"
+          value={contactForm.name}
+          onChange={handleChange}
+          placeholder="Enter your name"
+        />
+      </Form.Group>
+
+      <Form.Group className="mb-3">
+        <Form.Label>Email</Form.Label>
+        <Form.Control
+          type="email"
+          name="email"
+          value={contactForm.email}
+          onChange={handleChange}
+          placeholder="Enter email"
+        />
+      </Form.Group>
+
+      <Form.Group className="mb-3">
+        <Form.Label>Phone</Form.Label>
+        <Form.Control
+          type="text"
+          name="phone"
+          value={contactForm.phone}
+          onChange={handleChange}
+          placeholder="Enter phone number"
+        />
+      </Form.Group>
+
+      <Form.Group className="mb-3">
+        <Form.Label>Message</Form.Label>
+        <Form.Control
+          as="textarea"
+          rows={3}
+          name="message"
+          value={contactForm.message}
+          onChange={handleChange}
+        />
+      </Form.Group>
+
+      <Button type="submit" variant="primary" className="w-100">
+        Submit
+      </Button>
+
+    </Form>
+  </Modal.Body>
+</Modal>
 
 
     </section>
+    
   );
 };
 
